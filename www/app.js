@@ -226,6 +226,7 @@
     return messages.map(function (m) {
       var out = { id: m.id, ts: m.ts };
       if (m.m && m.m !== "anon") out.m = m.m;
+      if (m.n) out.n = m.n;
       if (m.e) out.e = m.e;
       if (m.p) out.p = m.p;
       return out;
@@ -467,6 +468,7 @@
     applySenderMode(senderMode);
     $("in-message").value = "";
     $("char-count").textContent = "0/500";
+    $("in-sender-name").value = "";
     clearPhoto();
     $("compose-toast").classList.add("hidden");
     $("compose-error").classList.add("hidden");
@@ -519,6 +521,7 @@
 
   $("btn-send-message").addEventListener("click", async function () {
     var text = $("in-message").value.trim();
+    var sname = ($("in-sender-name").value || "").trim().slice(0, 24);
     var hasPhoto = !!photoBytes;
     if ((!text && !hasPhoto) || !senderBoxId || !senderPubRaw) return;
     var btn = $("btn-send-message");
@@ -534,9 +537,11 @@
         await postRecord(photoKey, photoEnc);
       }
       var encText = text ? await encryptText(senderPubRaw, text) : "";
+      var encName = sname ? await encryptText(senderPubRaw, sname) : "";
       var box = await fetchBox(senderBoxId);
       var list = storedMessages(box.messages);
       var item = { id: randomId(), ts: Date.now(), m: senderMode.id };
+      if (encName) item.n = encName;
       if (encText) item.e = encText;
       if (photoKey) item.p = photoKey;
       list.push(item);
@@ -544,6 +549,7 @@
       await saveBox(senderBoxId, { v: 3, messages: list });
       $("in-message").value = "";
       $("char-count").textContent = "0/500";
+      $("in-sender-name").value = "";
       clearPhoto();
       $("compose-toast").classList.remove("hidden");
       setTimeout(function () { $("compose-toast").classList.add("hidden"); }, 2200);
@@ -576,7 +582,11 @@
     }
     var p = state.profile;
     var messages = await Promise.all(box.messages.map(async function (m) {
-      var out = { id: m.id, ts: m.ts, m: m.m || "anon", e: m.e || "", p: m.p || "", t: "", photoUrl: "" };
+      var out = { id: m.id, ts: m.ts, m: m.m || "anon", e: m.e || "", n: m.n || "", p: m.p || "", t: "", senderName: "", photoUrl: "" };
+      if (m.n && p && p.privJwk) {
+        try { out.senderName = await decryptText(p.privJwk, m.n); }
+        catch (err) { out.senderName = ""; }
+      }
       if (m.e && p && p.privJwk) {
         try { out.t = await decryptText(p.privJwk, m.e); }
         catch (err) { out.bad = true; }
@@ -617,9 +627,10 @@
 
       var top = document.createElement("div");
       top.className = "msg-top";
+      var senderLabel = (m.senderName && m.senderName.trim()) ? m.senderName.trim() : "Anonim";
       top.innerHTML =
-        '<div class="msg-bubble">🤫</div>' +
-        '<div><div style="color:#fff;font-weight:700;font-size:13px">Anonim' +
+        '<div class="msg-bubble">' + (senderLabel === "Anonim" ? "🤫" : escapeHtml(senderLabel.charAt(0).toUpperCase())) + '</div>' +
+        '<div><div style="color:#fff;font-weight:700;font-size:13px"><span class="msg-sender">' + escapeHtml(senderLabel) + '</span>' +
         '<span class="msg-chip">' + escapeHtml(mode.label) + '</span></div>' +
         '<div>' + escapeHtml(formatTime(m.ts)) + '</div></div>';
       el.appendChild(top);
