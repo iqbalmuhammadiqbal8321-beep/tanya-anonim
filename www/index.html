@@ -95,7 +95,9 @@
       </div>
 
       <div class="card qcard">
-        <p class="muted small">Pesan dienkripsi di perangkatmu. Namamu tidak ditampilkan.</p>
+        <p class="muted small">Pesan dienkripsi di perangkatmu.</p>
+        <input id="in-sender-name" maxlength="24" placeholder="Nama kamu (opsional)" />
+        <p class="hint">Kosongkan nama untuk tetap tampil sebagai "Anonim".</p>
         <textarea id="in-message" maxlength="500" rows="4" placeholder="Tulis pesan anonim..."></textarea>
         <div class="row-between">
           <span class="hint" id="char-count">0/500</span>
@@ -113,7 +115,7 @@
       </div>
       <div id="compose-toast" class="toast hidden">Pesan terkirim ✅</div>
       <div id="compose-error" class="toast error hidden"></div>
-      <p class="hint center">Pengirim selalu tampil sebagai "Anonim".</p>
+      <p class="hint center">Nama yang kamu isi akan tampil di kotak masuk pemilik.</p>
     </section>
   </div>
   <script src="app.js"></script>
