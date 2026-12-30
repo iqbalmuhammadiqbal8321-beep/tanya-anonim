@@ -30,38 +30,50 @@
       </form>
     </section>
 
-    <section id="screen-inbox" class="screen hidden">
-      <header class="topbar">
-        <div class="me">
+    <section id="screen-owner" class="screen hidden">
+      <header class="app-header">
+        <button id="tab-play" class="tab active">play</button>
+        <button id="tab-inbox" class="tab">inbox <span id="count-badge" class="badge">0</span></button>
+      </header>
+
+      <div id="view-play">
+        <div id="card-carousel" class="carousel"></div>
+        <div class="dots" id="card-dots"></div>
+
+        <div class="share-panel card">
+          <div class="step">Step 1: Copy your link</div>
+          <div id="share-link" class="share-link">-</div>
+          <button id="btn-copy" class="btn outline pill">🔗 copy link</button>
+
+          <div class="step">Step 2: Share link on your story</div>
+          <button id="btn-share" class="btn big-share">Share!</button>
+
+          <div class="share-options">
+            <button class="share-opt" data-share="wa">WhatsApp</button>
+            <button class="share-opt" data-share="tg">Telegram</button>
+            <button class="share-opt" data-share="fb">Facebook</button>
+            <button class="share-opt" data-share="x">X</button>
+            <button class="share-opt" data-share="copy">Salin</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-inbox" class="hidden">
+        <div class="me card">
           <div class="avatar" id="avatar">?</div>
           <div>
             <div class="name" id="display-name">-</div>
             <div class="muted small" id="display-handle">@-</div>
           </div>
+          <button id="btn-refresh" class="btn ghost small-btn" style="margin-left:auto">Muat ulang</button>
         </div>
-        <button id="btn-open-compose" class="btn ghost" title="Mode pengirim">✉️</button>
-      </header>
-
-      <div class="share-card card">
-        <div class="share-title">Tautan kamu</div>
-        <div id="share-link" class="share-link">-</div>
-        <div class="share-actions">
-          <button id="btn-share" class="btn primary grow">Bagikan</button>
-          <button id="btn-copy" class="btn ghost">Salin</button>
+        <div id="inbox-status" class="hint"></div>
+        <div id="inbox-list" class="list"></div>
+        <div id="empty-state" class="empty">
+          <div class="empty-emoji">💌</div>
+          <p>Belum ada pesan.</p>
+          <p class="muted small">Bagikan tautanmu, lalu pesan akan muncul di sini.</p>
         </div>
-      </div>
-
-      <div class="inbox-head">
-        <h2>Kotak masuk</h2>
-        <span id="count-badge" class="badge">0</span>
-        <button id="btn-refresh" class="btn ghost small-btn" style="margin-left:auto">Muat ulang</button>
-      </div>
-      <div id="inbox-status" class="hint"></div>
-      <div id="inbox-list" class="list"></div>
-      <div id="empty-state" class="empty">
-        <div class="empty-emoji">💌</div>
-        <p>Belum ada pesan.</p>
-        <p class="muted small">Bagikan tautanmu, lalu pesan akan muncul di sini.</p>
       </div>
     </section>
 
@@ -71,19 +83,37 @@
         <div class="heading" id="compose-heading">Kirim pesan anonim</div>
         <div style="width:44px"></div>
       </header>
+
+      <div id="mode-card" class="mode-card">
+        <div class="mode-head">
+          <div class="mode-avatar" id="mode-avatar">?</div>
+          <div id="mode-logo" class="mode-logo">Tanya Anonim</div>
+        </div>
+        <div class="mode-body">
+          <div id="mode-prompt" class="mode-prompt">-</div>
+        </div>
+      </div>
+
       <div class="card qcard">
-        <div class="qcard-emoji">🤫</div>
-        <h2 id="compose-title">Kirim pesan anonim</h2>
-        <p class="muted small" id="compose-sub">Namamu tidak akan ditampilkan.</p>
-        <textarea id="in-message" maxlength="500" rows="4" placeholder="Tulis saran, pujian, atau pertanyaan..."></textarea>
+        <p class="muted small">Pesan dienkripsi di perangkatmu. Namamu tidak ditampilkan.</p>
+        <textarea id="in-message" maxlength="500" rows="4" placeholder="Tulis pesan anonim..."></textarea>
         <div class="row-between">
           <span class="hint" id="char-count">0/500</span>
           <button id="btn-send-message" class="btn primary">Kirim</button>
         </div>
+        <div class="photo-row">
+          <label class="btn ghost small-btn photo-pick" for="in-photo">📷 Tambah foto</label>
+          <input id="in-photo" type="file" accept="image/*" hidden />
+          <span id="photo-name" class="hint"></span>
+        </div>
+        <div id="photo-preview-wrap" class="photo-preview-wrap hidden">
+          <img id="photo-preview" class="photo-preview" alt="Pratinjau foto" />
+          <button id="btn-remove-photo" class="btn danger small-btn">Hapus foto</button>
+        </div>
       </div>
       <div id="compose-toast" class="toast hidden">Pesan terkirim ✅</div>
       <div id="compose-error" class="toast error hidden"></div>
-      <p class="hint center">Pesan dienkripsi di perangkat sebelum dikirim. Pengirim selalu tampil sebagai "Anonim".</p>
+      <p class="hint center">Pengirim selalu tampil sebagai "Anonim".</p>
     </section>
   </div>
   <script src="app.js"></script>
