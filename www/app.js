@@ -1,16 +1,13 @@
 (function () {
   "use strict";
 
-  // URL publik aplikasi web (GitHub Pages) untuk tautan yang dibagikan.
   var BASE_URL = "https://iqbalmuhammadiqbal8321-beep.github.io/tanya-anonim/";
-  // Penyimpanan daring sederhana tanpa akun.
   var API = "https://textdb.online";
   var BOX_PREFIX = "ta1_";
   var STORAGE_KEY = "tanya_anon_v2";
   var MAX_MESSAGES = 300;
   var ENC_PREFIX = "e1";
 
-  // Kata kasar yang disamarkan di kotak masuk.
   var BAD_WORDS = ["anjing", "bangsat", "babi", "kontol", "memek", "ngentot", "tolol", "goblok", "brengsek"];
 
   var state = load();
@@ -70,7 +67,6 @@
     return Array.prototype.map.call(bytes, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
   }
 
-  /* ---------- Enkripsi (Web Crypto, ECDH P-256 + AES-GCM) ---------- */
   var subtle = window.crypto && window.crypto.subtle;
 
   function b64u(buf) {
@@ -133,7 +129,6 @@
     return BASE_URL + "#/u=" + boxId + "&k=" + pubRaw;
   }
 
-  /* ---------- Penyimpanan daring (hanya data terenkripsi) ---------- */
   function boxKey(boxId) { return BOX_PREFIX + boxId; }
 
   async function fetchBox(boxId) {
@@ -170,7 +165,6 @@
     });
   }
 
-  /* ---------- Onboarding ---------- */
   $("onboarding-form").addEventListener("submit", async function (e) {
     e.preventDefault();
     var name = $("in-name").value.trim();
@@ -207,7 +201,6 @@
     loadInbox();
   }
 
-  /* ---------- Share ---------- */
   $("btn-share").addEventListener("click", async function () {
     var text = "Kirim aku saran anonim di Tanya Anonim: " + linkFor(state.profile.boxId, state.profile.pubRaw);
     if (navigator.share) {
@@ -230,7 +223,6 @@
     }
   }
 
-  /* ---------- Compose: mode pengirim milik sendiri ---------- */
   $("btn-open-compose").addEventListener("click", function () {
     openSender(state.profile.boxId, state.profile.pubRaw, true);
   });
@@ -294,7 +286,6 @@
     }
   });
 
-  /* ---------- Inbox ---------- */
   $("btn-refresh").addEventListener("click", function () { loadInbox(); });
 
   async function loadInbox() {
@@ -424,10 +415,9 @@
     });
   }
 
-  /* ---------- Start ---------- */
   function parseHash() {
     var h = location.hash || "";
-    var u = /[#&]u=([a-zA-Z0-9_-]{16,64})/.exec(h);
+    var u = /[#&/]u=([a-zA-Z0-9_-]{16,64})/.exec(h);
     var k = /[#&]k=([A-Za-z0-9_-]{80,140})/.exec(h);
     return { boxId: u ? u[1] : null, pubRaw: k ? k[1] : null };
   }
